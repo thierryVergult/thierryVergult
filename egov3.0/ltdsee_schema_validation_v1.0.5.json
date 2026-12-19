@@ -1,0 +1,1404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+
+  "====": "",
+  "modification": "added these documentation lines and a reference to Calculation",
+  "description": "=== LTDS JSON Schema Validation ===",
+  "origin": "converted from Smalls' YAML, see https://smals-belgium.github.io/egov3-services-catalog/",
+  "version": "1.0.5",
+  "fixes": "fixed exclusiveMaximum to 600 (HTTP status code)",
+
+  "$ref": "#/$defs/Calculation",
+
+  "============================": "",
+
+  "$defs": {
+    "Enterprise": {
+      "type": "object",
+      "properties": {
+        "enterpriseNumber": {
+          "$ref": "#/$defs/EnterpriseNumber"
+        },
+        "nssoNumber": {
+          "$ref": "#/$defs/EmployerId"
+        }
+      },
+      "description": "Minimum one of the two data (nssoNumber (only definitive NSSO number) or enterpriseNumber) must be completed.",
+      "anyOf": [
+        {
+          "required": [
+            "nssoNumber"
+          ]
+        },
+        {
+          "required": [
+            "enterpriseNumber"
+          ]
+        }
+      ]
+    },
+    "NaturalPerson": {
+      "required": [
+        "ssin"
+      ],
+      "type": "object",
+      "properties": {
+        "ssin": {
+          "$ref": "#/$defs/Ssin"
+        }
+      }
+    },
+    "Relation": {
+      "required": [
+        "declarantReference",
+        "type"
+      ],
+      "type": "object",
+      "properties": {
+        "declarantReference": {
+          "$ref": "#/$defs/DeclarantReference"
+        },
+        "type": {
+          "$ref": "#/$defs/RelationType"
+        }
+      }
+    },
+    "Calculation": {
+      "required": [
+        "calculationDate",
+        "endDate",
+        "enterprise",
+        "frequency",
+        "id",
+        "naturalPerson",
+        "relation",
+        "startDate"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "calculationDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "frequency": {
+          "$ref": "#/$defs/CalculationFrequency"
+        },
+        "relation": {
+          "$ref": "#/$defs/Relation"
+        },
+        "enterprise": {
+          "$ref": "#/$defs/Enterprise"
+        },
+        "naturalPerson": {
+          "$ref": "#/$defs/NaturalPerson"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Service"
+          }
+        },
+        "identifyingSocialFeatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IdentifyingSocialFeature"
+          }
+        },
+        "fiscalFeatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FiscalFeature"
+          }
+        },
+        "channel": {
+          "type": "string",
+          "description": "The channel through which the input was submitted.",
+          "enum": [
+            "web",
+            "rest",
+            "batch"
+          ]
+        },
+        "receivedDate": {
+          "type": "string",
+          "description": "The date and time at which the calculation was received.",
+          "format": "date-time"
+        },
+        "validation": {
+          "$ref": "#/$defs/CalculationValidation"
+        }
+      },
+      "x-parent": true
+    },
+    "CalculationValidation": {
+      "required": [
+        "messageType",
+        "processingStatus"
+      ],
+      "type": "object",
+      "properties": {
+        "processingStatus": {
+          "$ref": "#/$defs/ProcessingStatus"
+        },
+        "messageType": {
+          "$ref": "#/$defs/MessageType"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date and time at which the calculation was validated.",
+          "format": "date-time"
+        },
+        "issues": {
+          "type": "array",
+          "description": "List of validation or processing issues detected in the input.",
+          "items": {
+            "$ref": "#/$defs/SalaryDataInputValidationIssue"
+          }
+        }
+      },
+      "description": "The processing status and issues of the input."
+    },
+    "ExternalReference": {
+      "maxLength": 64,
+      "type": "string"
+    },
+    "EmployerClass": {
+      "pattern": "^\\d{5}$",
+      "type": "string"
+    },
+    "WorkerCode": {
+      "pattern": "^\\d{5}$",
+      "type": "string"
+    },
+    "ProcessingStatus": {
+      "type": "string",
+      "description": "The current processing status of the salary data input.",
+      "enum": [
+        "inProgress",
+        "rejected",
+        "validated",
+        "deleted"
+      ]
+    },
+    "SalaryDataInputValidationProblem": {
+      "type": "object",
+      "properties": {
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SalaryDataInputValidationIssue"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/Problem"
+        }
+      ]
+    },
+    "SalaryDataInputValidationIssue": {
+      "required": [
+        "severity"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/InputValidationIssue"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "externalReference": {
+              "$ref": "#/$defs/ExternalReference"
+            },
+            "severity": {
+              "type": "string",
+              "description": "The impact level of the error on request processing",
+              "enum": [
+                "blocking",
+                "notBlocking",
+                "warning",
+                "informative"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "MessageType": {
+      "type": "string",
+      "description": "Type of message submitted for the calculation results of salary data. 'creation' for a new submitted calculation results of salary data, 'update' for a modification of a submitted calculation results, 'cancel' for deletion of a submitted calculation results.",
+      "enum": [
+        "creation",
+        "update",
+        "cancel"
+      ]
+    },
+    "DeclarantReference": {
+      "maxLength": 64,
+      "type": "string",
+      "description": "relation declarant reference"
+    },
+    "CalculationFrequency": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        99
+      ]
+    },
+    "RelationType": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        999
+      ]
+    },
+    "Service": {
+      "required": [
+        "numberOfHours",
+        "startDate",
+        "type"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "type": {
+          "pattern": "^\\d{7}$",
+          "type": "string"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "numberOfHours": {
+          "maximum": 9999999,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "serviceFeatures": {
+          "$ref": "#/$defs/ServiceFeature"
+        },
+        "usingEmployer": {
+          "$ref": "#/$defs/UsingEmployer"
+        }
+      }
+    },
+    "ServiceFeature": {
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "overtimeType": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "subjectionToSocialSecurityContribution": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "overtimeIncludedInCalendar": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "seafarerServiceType": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "legalVacationOrigin": {
+          "type": "integer",
+          "enum": [
+            1
+          ]
+        },
+        "nonAssimilationLegalVacationRights": {
+          "type": "integer",
+          "enum": [
+            1
+          ]
+        },
+        "absenceType": {
+          "pattern": "^\\d{3}$",
+          "type": "string"
+        }
+      }
+    },
+    "IdentifyingSocialFeature": {
+      "required": [
+        "employerClass",
+        "endDate",
+        "operationalSocialFeatures",
+        "startDate",
+        "workerCode"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "employmentStatus": {
+          "$ref": "#/$defs/EmploymentStatus"
+        },
+        "employerClass": {
+          "$ref": "#/$defs/EmployerClass"
+        },
+        "workerCode": {
+          "$ref": "#/$defs/WorkerCode"
+        },
+        "flatRateCode": {
+          "pattern": "^\\d{5}$",
+          "type": "string"
+        },
+        "operationalSocialFeatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OperationalSocialFeature"
+          }
+        },
+        "identifyingSocialFeaturesDetail": {
+          "$ref": "#/$defs/IdentifyingSocialFeaturesDetail"
+        },
+        "financialElements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialElement"
+          }
+        }
+      }
+    },
+    "EmploymentStatus": {
+      "maxLength": 5,
+      "minLength": 5,
+      "type": "string"
+    },
+    "OperationalSocialFeature": {
+      "required": [
+        "endDate",
+        "jointCommissionNumber",
+        "startDate"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "contractType": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "establishmentUnitNumber": {
+          "$ref": "#/$defs/EstablishmentUnitNumber"
+        },
+        "jointCommissionNumber": {
+          "pattern": "^\\d{3}(\\.\\d{2}){0,2}$",
+          "type": "string"
+        },
+        "economicActivity": {
+          "$ref": "#/$defs/NaceBel2025Length5Code"
+        },
+        "educationSectorPaymentMethod": {
+          "type": "integer",
+          "enum": [
+            10,
+            12,
+            20
+          ]
+        },
+        "operationalSocialFeaturesDetail": {
+          "$ref": "#/$defs/OperationalSocialFeaturesDetail"
+        },
+        "weeklyHours": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeeklyHour"
+          }
+        },
+        "financialElements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialElement"
+          }
+        }
+      }
+    },
+    "WeeklyHour": {
+      "required": [
+        "annualAverageWeeklyPaidWorkingHours",
+        "effectiveAverageWeeklyWorkingHours"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "s",
+            "q",
+            "m"
+          ]
+        },
+        "effectiveAverageWeeklyWorkingHours": {
+          "maximum": 16800,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "annualAverageWeeklyPaidWorkingHours": {
+          "maximum": 16800,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reorganisationMeasures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReorganisationMeasure"
+          }
+        }
+      }
+    },
+    "ReorganisationMeasure": {
+      "required": [
+        "percentage",
+        "type"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "type": {
+          "pattern": "^\\d{3}$",
+          "type": "string"
+        },
+        "percentage": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    },
+    "AdditionalSocialFeaturesDetail": {
+      "required": [
+        "endDate",
+        "startDate"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "OperationalSocialFeaturesDetail": {
+      "type": "object",
+      "properties": {
+        "gradualWorkResumption": {
+          "$ref": "#/$defs/GradualWorkResumption"
+        }
+      }
+    },
+    "GradualWorkResumption": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AdditionalSocialFeaturesDetail"
+        },
+        {
+          "required": [
+            "weeklyMaxNumberOfHoursAllowed"
+          ],
+          "type": "object",
+          "properties": {
+            "weeklyMaxNumberOfHoursAllowed": {
+              "maximum": 99999,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "IdentifyingSocialFeaturesDetail": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Job"
+          }
+        },
+        "dismissal": {
+          "$ref": "#/$defs/Dismissal"
+        },
+        "starterJobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StarterJob"
+          }
+        }
+      }
+    },
+    "Job": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AdditionalSocialFeaturesDetail"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "professionalClassificationSectoralCla": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "professionalClassificationEnterprise": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Dismissal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AdditionalSocialFeaturesDetail"
+        },
+        {
+          "required": [
+            "noticePeriodStartDate"
+          ],
+          "type": "object",
+          "properties": {
+            "noticePeriodStartDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "noticePeriodMonths": {
+              "maximum": 99999,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "noticePeriodWeeks": {
+              "maximum": 99999,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "noticePeriodDays": {
+              "maximum": 99999,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "StarterJob": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AdditionalSocialFeaturesDetail"
+        },
+        {
+          "required": [
+            "type"
+          ],
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            },
+            "remunerationPercentageForStarterTraining": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "FinancialElement": {
+      "required": [
+        "amount",
+        "code",
+        "roles"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "code": {
+          "pattern": "^\\d{1,7}$",
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/$defs/EuroCentAmount"
+        },
+        "roles": {
+          "maxItems": 2,
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialElementRole"
+          }
+        },
+        "fiscalYear": {
+          "maximum": 9999,
+          "minimum": 2000,
+          "type": "integer"
+        },
+        "bonusFeatures": {
+          "$ref": "#/$defs/BonusFeature"
+        },
+        "voucherFeatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VoucherFeature"
+          }
+        },
+        "severancePayFeatures": {
+          "$ref": "#/$defs/SeverancePayFeature"
+        },
+        "holidayAfterSeveranceFeatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HolidayAfterSeveranceFeature"
+          }
+        },
+        "paidRightBalanceFeatures": {
+          "$ref": "#/$defs/PaidRightBalanceFeature"
+        },
+        "vacationPayFeatures": {
+          "$ref": "#/$defs/VacationPayFeature"
+        },
+        "vacationPayContributionFeatures": {
+          "$ref": "#/$defs/VacationPayContributionFeature"
+        }
+      }
+    },
+    "FinancialElementRole": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "BonusFeature": {
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "allocationFrequency": {
+          "maximum": 99,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "VoucherFeature": {
+      "required": [
+        "amountPerUnit",
+        "numberOfUnits"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "numberOfUnits": {
+          "maximum": 999999999999999,
+          "minimum": 1,
+          "type": "integer",
+          "format": "int64"
+        },
+        "amountPerUnit": {
+          "$ref": "#/$defs/EuroCentPositiveAmount"
+        }
+      }
+    },
+    "SeverancePayFeature": {
+      "required": [
+        "endDate",
+        "startDate"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "numberOfDaysReductionByOutplacement": {
+          "maximum": 28,
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    },
+    "HolidayAfterSeveranceFeature": {
+      "required": [
+        "date"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "FiscalFeature": {
+      "required": [
+        "belgianResident",
+        "civilStatusType",
+        "crossBorderWorker",
+        "disabilityIndicator",
+        "endDate",
+        "numberOfDependentChildren",
+        "numberOfDependentDisabledChildren",
+        "numberOfDependents",
+        "numberOfDependentsNeedingCare",
+        "numberOfDisabledDependents",
+        "retired",
+        "startDate"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "employmentStatus": {
+          "$ref": "#/$defs/EmploymentStatus"
+        },
+        "civilStatusType": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "numberOfDependentChildren": {
+          "maximum": 99,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "numberOfDependentDisabledChildren": {
+          "maximum": 99,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "numberOfDependents": {
+          "maximum": 99,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "numberOfDisabledDependents": {
+          "maximum": 99,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "disabilityIndicator": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "crossBorderWorker": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "belgianResident": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "incomeOfPartner": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "disabilityOfPartner": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "numberOfDependentsNeedingCare": {
+          "maximum": 99,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retired": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "financialElements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FinancialElement"
+          }
+        }
+      }
+    },
+    "PaidRightBalanceFeature": {
+      "required": [
+        "numberOfPaidHours",
+        "serviceType"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "numberOfPaidHours": {
+          "maximum": 99999,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "serviceType": {
+          "pattern": "^\\d{1,7}$",
+          "type": "string"
+        }
+      }
+    },
+    "VacationPayFeature": {
+      "required": [
+        "vacationHoursBalance"
+      ],
+      "type": "object",
+      "properties": {
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        },
+        "vacationHoursBalance": {
+          "maximum": 67200,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "initialVacationHours": {
+          "maximum": 67200,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "VacationPayContributionFeature": {
+      "required": [
+        "type"
+      ],
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        }
+      }
+    },
+    "UsingEmployer": {
+      "required": [
+        "enterpriseNumber"
+      ],
+      "type": "object",
+      "properties": {
+        "enterpriseNumber": {
+          "$ref": "#/$defs/EnterpriseNumber"
+        },
+        "externalReference": {
+          "$ref": "#/$defs/ExternalReference"
+        }
+      }
+    },
+    "PageLinks": {
+      "type": "object",
+      "properties": {
+        "prev": {
+          "type": "string",
+          "description": "URL of the previous page",
+          "format": "uri"
+        },
+        "next": {
+          "type": "string",
+          "description": "URL of the next page",
+          "format": "uri"
+        },
+        "page": {
+          "type": "integer",
+          "description": "Number of the current page"
+        },
+        "pageSize": {
+          "type": "integer",
+          "description": "Number of items per page"
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total number of items found"
+        }
+      },
+      "description": "Object containing links of paginated collection of resources"
+    },
+    "CalculationResultSearchRequest": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "maxItems": 50,
+          "type": "array",
+          "description": "A list of id's you want to search for. If provided, 'from' and 'to' dates are not required.",
+          "items": {
+            "$ref": "#/$defs/Uuid"
+          }
+        },
+        "enterpriseNumbers": {
+          "maxItems": 10,
+          "type": "array",
+          "description": "A list of enterpriseNumber's you want to search for.",
+          "items": {
+            "$ref": "#/$defs/EnterpriseNumber"
+          }
+        },
+        "nssoNumbers": {
+          "maxItems": 10,
+          "type": "array",
+          "description": "A list of nssoNumber's you want to search for.",
+          "items": {
+            "$ref": "#/$defs/EmployerId"
+          }
+        },
+        "ssins": {
+          "maxItems": 50,
+          "type": "array",
+          "description": "A list of ssin's you want to search for.",
+          "items": {
+            "$ref": "#/$defs/Ssin"
+          }
+        },
+        "declarantReferences": {
+          "maxItems": 10,
+          "type": "array",
+          "description": "A list of Declarant references you want to search for.",
+          "items": {
+            "$ref": "#/$defs/DeclarantReference"
+          }
+        },
+        "relationTypes": {
+          "maxItems": 5,
+          "type": "array",
+          "description": "A list of relation types you want to search for.",
+          "items": {
+            "$ref": "#/$defs/RelationType"
+          }
+        },
+        "frequencies": {
+          "maxItems": 5,
+          "type": "array",
+          "description": "A list of frequencies you want to search for.",
+          "items": {
+            "$ref": "#/$defs/CalculationFrequency"
+          }
+        },
+        "from": {
+          "type": "string",
+          "description": "The start date (inclusive) of the search window. Required if searching without 'ids'. A CalculationResult is returned if any part of its duration overlaps with this search period.",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "description": "The end date (inclusive) of the search window. Required if searching without 'ids'. The total range between 'from' and 'to' cannot exceed 3 calendar months.",
+          "format": "date"
+        },
+        "processingStatuses": {
+          "type": "array",
+          "description": "A list of the current processing status of the salary data input.",
+          "items": {
+            "$ref": "#/$defs/ProcessingStatus"
+          }
+        },
+        "lastValidatedOnly": {
+          "type": "boolean",
+          "description": "If true, the search returns only the last validated situation of a calculation result for each calculation result found.",
+          "default": false
+        }
+      },
+      "description": "Request object containing criteria for searching calculation result summaries of salary data.",
+      "x-parent": true
+    },
+    "CalculationResultsCollection": {
+      "required": [
+        "items"
+      ],
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CalculationResultSummary"
+          }
+        }
+      },
+      "description": "List of calculation results summaries",
+      "allOf": [
+        {
+          "$ref": "#/$defs/PageLinks"
+        }
+      ]
+    },
+    "CalculationResultSummary": {
+      "required": [
+        "href",
+        "id",
+        "messageType",
+        "processingStatus"
+      ],
+      "type": "object",
+      "properties": {
+        "href": {
+          "type": "string",
+          "description": "URL to retrieve the full calculation resource (Return last situation of calculation results of salary data for a given id.)",
+          "format": "uri"
+        },
+        "id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "calculationDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "frequency": {
+          "$ref": "#/$defs/CalculationFrequency"
+        },
+        "relation": {
+          "$ref": "#/$defs/Relation"
+        },
+        "enterprise": {
+          "$ref": "#/$defs/Enterprise"
+        },
+        "naturalPerson": {
+          "$ref": "#/$defs/NaturalPerson"
+        },
+        "processingStatus": {
+          "$ref": "#/$defs/ProcessingStatus"
+        },
+        "messageType": {
+          "$ref": "#/$defs/MessageType"
+        }
+      },
+      "x-parent": true
+    },
+    "CancelCalculation": {
+      "required": [
+        "declarantReference",
+        "enterprise",
+        "id",
+        "naturalPerson"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "enterprise": {
+          "$ref": "#/$defs/Enterprise"
+        },
+        "naturalPerson": {
+          "$ref": "#/$defs/NaturalPerson"
+        },
+        "declarantReference": {
+          "$ref": "#/$defs/DeclarantReference"
+        },
+        "channel": {
+          "type": "string",
+          "description": "The channel through which the input was submitted.",
+          "enum": [
+            "web",
+            "rest",
+            "batch"
+          ]
+        },
+        "receivedDate": {
+          "type": "string",
+          "description": "The date and time at which the calculation was received.",
+          "format": "date-time"
+        },
+        "validation": {
+          "$ref": "#/$defs/CalculationValidation"
+        }
+      },
+      "x-parent": true
+    },
+    "Problem": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "An absolute URI that identifies the problem type",
+          "format": "uri",
+          "default": "about:blank"
+        },
+        "href": {
+          "type": "string",
+          "description": "An absolute URI that, when dereferenced, provides human-readable documentation for the problem type (e.g. using HTML).",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "description": "A short summary of the problem type. Written in English and readable for engineers (usually not suited for non technical stakeholders and not localized)."
+        },
+        "status": {
+          "maximum": 600,
+          "exclusiveMaximum": 600,
+          "minimum": 400,
+          "type": "integer",
+          "description": "The HTTP status code generated by the origin server for this occurrence of the problem.",
+          "format": "int32"
+        },
+        "detail": {
+          "type": "string",
+          "description": "A human-readable explanation specific to this occurrence of the problem"
+        },
+        "instance": {
+          "type": "string",
+          "description": "An absolute URI that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced.",
+          "format": "uri"
+        }
+      },
+      "description": "A Problem Details object (RFC 9457).\n\nAdditional properties specific to the problem type may be present.    \n"
+    },
+    "InputValidationProblem": {
+      "type": "object",
+      "properties": {
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputValidationIssue"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/Problem"
+        }
+      ]
+    },
+    "InputValidationIssue": {
+      "type": "object",
+      "properties": {
+        "in": {
+          "type": "string",
+          "description": "The location of the invalid input",
+          "enum": [
+            "body",
+            "header",
+            "path",
+            "query"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the invalid input"
+        },
+        "value": {
+          "description": "The value of the erroneous input"
+        }
+      },
+      "description": "An issue detected during input validation.\n\n`status` is usually not present.\n`href`, if present, refers to documentation of the issue type.\nAdditional properties specific to the issue type may be present.\n",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Problem"
+        }
+      ]
+    },
+    "Uuid": {
+      "pattern": "^[\\da-f]{8}-[\\da-f]{4}-[\\da-f]{4}-[\\da-f]{4}-[\\da-f]{12}$",
+      "type": "string",
+      "description": "Universally Unique Identifier, as standardized in RFC 4122 and ISO/IEC 9834-8"
+    },
+    "EnterpriseNumber": {
+      "pattern": "^[0-1]\\d{9}$",
+      "type": "string",
+      "description": "Identifier issued by CBE for a registered organization"
+    },
+    "EmployerId": {
+      "maximum": 5999999999,
+      "minimum": 197,
+      "type": "integer",
+      "description": "Definitive or provisional NSSO number, assigned to each registered employer or local or provincial administration.",
+      "format": "int64"
+    },
+    "Ssin": {
+      "pattern": "^\\d{11}$",
+      "type": "string",
+      "description": "Social Security Identification Number issued by the National Register or CBSS"
+    },
+    "HealthStatus": {
+      "required": [
+        "status"
+      ],
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Level indicating the health status of the service: UP (functioning as expected), DOWN (suffering unexpected failures), DEGRADED (partly unavailable but service can be continued with reduced functionality), or a custom status value"
+        }
+      },
+      "description": "Response message for the API health"
+    },
+    "EstablishmentUnitNumber": {
+      "pattern": "^[2-8]\\d{9}$",
+      "type": "string",
+      "description": "Identifier issued by CBE for a site (establishment) of an organization"
+    },
+    "NaceBel2025Length5Code": {
+      "pattern": "^\\d{5}$",
+      "type": "string",
+      "description": "Belgian NACE activity code of 5 digits, as used for NSSO and for VAT purposes (version 2025).\n\nThe meaning of the first four digits are standard across all countries, defined by NACE Revision 2_1.\nThe last digit is defined in the Belgian NACE 2025 list.\n"
+    },
+    "EuroCentAmount": {
+      "type": "integer",
+      "description": "Money amount in Euro cents, also allows negative amounts."
+    },
+    "EuroCentPositiveAmount": {
+      "minimum": 0,
+      "type": "integer",
+      "description": "Money amount in Euro cents >= 0"
+    }
+  }
+}

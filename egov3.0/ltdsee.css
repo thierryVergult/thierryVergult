@@ -1,0 +1,331 @@
+:root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #172b3a;
+      background: #f2f5f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 36px 20px;
+    }
+
+    main {
+      width: min(920px, 100%);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #506272;
+    }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 18px;
+      background: #fff;
+      border: 1px solid #d6e0e6;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgb(23 43 58 / 6%);
+    }
+
+    .schema-status {
+      margin: -12px 0 20px;
+      color: #506272;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 360px;
+      padding: 14px;
+      resize: vertical;
+      border: 1px solid #aebdc7;
+      border-radius: 6px;
+      font: 14px/1.5 Consolas, "Courier New", monospace;
+      tab-size: 2;
+    }
+
+    textarea:focus,
+    button:focus-visible {
+      outline: 3px solid #83b9ed;
+      outline-offset: 2px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      min-height: 40px;
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary {
+      color: #fff;
+      background: #075f83;
+    }
+
+    .result {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .result.success {
+      color: #17653a;
+    }
+
+    .result.failure {
+      color: #a32727;
+    }
+
+    .errors {
+      padding-left: 22px;
+      margin: 12px 0 0;
+      color: #7d2424;
+      font: 13px/1.5 Consolas, "Courier New", monospace;
+    }
+
+    .amounts {
+      width: 100%;
+      margin: 12px 0 0;
+      border-collapse: collapse;
+      color: #17653a;
+      font: 14px/1.5 Consolas, "Courier New", monospace;
+    }
+
+    .amounts th,
+    .amounts td {
+      padding: 8px 10px;
+      border: 1px solid #d6e0e6;
+      text-align: left;
+    }
+
+    .amounts th {
+      background: #e5eef2;
+    }
+
+    .amounts td:last-child {
+      text-align: right;
+    }
+
+    .role-totals {
+      table-layout: fixed;
+    }
+
+    .role-totals th:nth-child(1),
+    .role-totals td:nth-child(1) {
+      width: 5%;
+    }
+
+    .role-totals th:nth-child(2),
+    .role-totals td:nth-child(2) {
+      width: 65%;
+      text-align: left;
+    }
+
+    .role-totals td:nth-child(3) {
+      text-align: right;
+    }
+
+    .identification {
+      width: 100%;
+      margin-top: 12px;
+      border-collapse: collapse;
+      font: 14px/1.5 Consolas, "Courier New", monospace;
+    }
+
+    .identification th,
+    .identification td {
+      padding: 8px 10px;
+      border: 1px solid #d6e0e6;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .identification th {
+      background: #e5eef2;
+    }
+
+    #fiscal-details .identification {
+      table-layout: fixed;
+    }
+
+    #fiscal-details .identification td:nth-child(1),
+    #fiscal-details .identification th:nth-child(1) {
+      width: 40%;
+    }
+
+    #fiscal-details .identification td:nth-child(2),
+    #fiscal-details .identification th:nth-child(2) {
+      width: 60%;
+    }
+
+    .role-totals tbody tr {
+      cursor: pointer;
+    }
+
+    .role-totals tbody tr:hover,
+    .role-totals tbody tr:focus {
+      background: #f2f7f9;
+    }
+
+    .role-totals tbody tr.calculated-role {
+      cursor: default;
+      background: #f7f9fa;
+    }
+
+    .role-dialog {
+      width: min(620px, calc(100% - 32px));
+      padding: 0;
+      border: 1px solid #d6e0e6;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgb(23 43 58 / 22%);
+    }
+
+    .role-dialog::backdrop {
+      background: rgb(23 43 58 / 55%);
+    }
+
+    .role-dialog-content {
+      padding: 22px;
+    }
+
+    .role-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .role-dialog-header h2 {
+      margin: 0;
+    }
+
+    .role-dialog-close {
+      min-height: 36px;
+      padding: 7px 12px;
+      color: #173d51;
+      background: #e5eef2;
+    }
+
+    .json-tree {
+      margin-top: 12px;
+      font: 14px/1.5 Consolas, "Courier New", monospace;
+    }
+
+    .json-tree .json-formatter-preview-text {
+      opacity: 0.6 !important;
+    }
+
+    .json-tree .json-formatter-row:has(
+      > .json-formatter-children.json-formatter-array
+    ) > a > .json-formatter-preview-text {
+      display: none;
+    }
+
+    .calendar-periods {
+      padding-left: 22px;
+      margin: 12px 0 0;
+      font: 14px/1.5 Consolas, "Courier New", monospace;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .calendar {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .calendar th,
+    .calendar td {
+      border: 1px solid #d6e0e6;
+    }
+
+    .calendar th {
+      padding: 8px 4px;
+      background: #e5eef2;
+      text-align: center;
+    }
+
+    .calendar td {
+      height: 92px;
+      padding: 6px;
+      vertical-align: top;
+    }
+
+    .calendar-day time {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .calendar-day-outside-month {
+      color: #82909b;
+      background: #f7f9fa;
+    }
+
+    .calendar-day-outside-period {
+      background: #f7f9fa;
+    }
+
+    .calendar-entry {
+      margin-top: 4px;
+      padding: 3px 4px;
+      border-radius: 4px;
+      background: #dceff7;
+      font: 12px/1.35 Consolas, "Courier New", monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .calendar-entry-code {
+      display: block;
+      font-weight: 600;
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      color: #62727e;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 22px 12px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      textarea {
+        min-height: 280px;
+      }
+    }

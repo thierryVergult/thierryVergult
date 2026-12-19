@@ -1,0 +1,35 @@
+key|value|description
+civilStatusType|1|Alleenstaande
+civilStatusType|2|Gehuwd
+civilStatusType|3|Echtgescheiden
+civilStatusType|4|Gescheiden van tafel en bed
+civilStatusType|5|Weduwe / weduwnaar
+civilStatusType|6|Wettelijk samenwonend
+disabilityIndicator|1|no
+disabilityIndicator|2|yes
+belgianResident|1|n
+belgianResident|2|y
+crossBorderWorker|1|n
+crossBorderWorker|2|y
+incomeOfPartner|1|de partner heeft geen persoonlijke beroepsinkomsten
+incomeOfPartner|2|de partner heeft persoonlijke beroepsinkomsten die niet worden aangegeven met een andere code
+incomeOfPartner|3|de partner heeft persoonlijke beroepsinkomsten, die uitsluitend bestaan uit pensioenen, renten of ermede gelijkgestelde inkomsten waarvan het nettobedrag niet hoger is dan 170 EUR per maand
+incomeOfPartner|4|de partner heeft persoonlijke beroepsinkomsten, die uitsluitend bestaan uit pensioenen, renten of ermede gelijkgestelde inkomsten waarvan het nettobedrag niet hoger is dan 563 EUR per maand
+incomeOfPartner|5|de partner heeft persoonlijke beroepsinkomsten, andere dan pensioenen, renten of ermede gelijkgestelde inkomsten, waarvan het nettobedrag niet hoger is dan 283 EUR per maand
+disabilityOfPartner|1|n
+disabilityOfPartner|2|y
+retired|2|n
+retired|1|y
+type|1|arbeidsovereenkomst
+type|2|statutaire aanstelling
+type|3|opleidingsovereenkomst (code 3)
+type|4|ex-werknemer
+type|999|andere
+calendarType|1101001|aas asasa asaas 1
+calendarType|1102001|aas asasa asaas 2
+calendarType|1203001|aas asasa asaas 3
+calendarType|1204001|aas asasa asaas 4 perpdsds
+finCode|0120001|fin code 0120001
+finCode|0120018|fin code 0120018 sds
+finCode|0010001|0010001 whatever
+finCode|0130001|Bedrijfsvoorheffing

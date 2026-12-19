@@ -1,0 +1,16 @@
+﻿Nr;Letter;Description;Calc;Example
+1;A;bedrag dat effectief deel uitmaakt van het brutobedrag onderworpen aan RSZ-inhoudingen;;loon, premies, winstpremies, dubbel vakantiegeld, ...
+2;B;bedrag dat fictief deel uitmaakt van het brutobedrag onderworpen aan RSZ-inhoudingen;;forfaitair gewaardeerde voordelen in natura zoals het privégebruik van een smartphone
+;C;Brutobedrag;A+B;
+3;D;RSZ-werknemersinhouding;;de persoonlijke RSZ-bijdrage, de persoonlijke pensioenbijdrage voor statutairen, de bijzondere bijdrage op het dubbele vakantiegeld, de solidariteitsbijdrage studenten
+4;E;vermindering van een RSZ-werknemersinhouding;;de werkbonus, de sportbonus, de vermindering voor werknemers ontslagen i.h.k.v. een herstructurering
+5;F;positieve beweging op het bruto belastbare bedrag;;fiscaal onderworpen vergoeding voor woon-werkverkeer
+6;G;negatieve beweging op het bruto belastbare bedrag;;terbeschikkingstelling van een woonst met een lagere waardering door de fiscus dan door de RSZ
+;H;Bruto belastbaar bedrag;C - D + E + F - G;
+7;I;fiscale inhouding;;bedrijfsvoorheffing
+8;J;vermindering van een fiscale inhouding ;;fiscale werkbonus
+;K;Nettobedrag;H-I-J;
+9;L;positieve beweging op het nettobedrag;;onkostenvergoeding
+10;M; negatieve beweging op het nettobedrag;;het werknemersaandeel van maaltijdcheques, forfaitair gewaardeerde voordelen in natura zoals het privégebruik van een smartphone
+;N;Toegekend bedrag;K+L-M;
+11;O; mededeling ;;financiële elementen die geen deel uitmaken van de eigenlijke loonberekening (bijv. Ecocheques)
